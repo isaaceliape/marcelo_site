@@ -7,8 +7,7 @@
   --surface: #FFFFFF;
   --alert: #C25B52;
 
-  --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-body: Inter, system-ui, sans-serif;
+  /* --font-display / --font-body are set by next/font/local in app/layout.tsx */
 
   --space-1: 8px;
   --space-2: 16px;

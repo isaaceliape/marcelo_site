@@ -1,18 +1,54 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const display = Cormorant_Garamond({
-  weight: ["500", "600"],
-  subsets: ["latin"],
+// Self-hosted latin woff2 (see app/fonts/OFL-*.txt) so production builds
+// never depend on fetching Google Fonts at build time.
+const display = localFont({
+  src: [
+    {
+      path: "./fonts/cormorant-garamond-latin-500-normal.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "./fonts/cormorant-garamond-latin-600-normal.woff2",
+      weight: "600",
+      style: "normal",
+    },
+  ],
   variable: "--font-display",
+  display: "swap",
+  fallback: ["Georgia", "serif"],
 });
 
-const body = Inter({
-  weight: ["300", "400", "500", "600"],
-  subsets: ["latin"],
+const body = localFont({
+  src: [
+    {
+      path: "./fonts/inter-latin-300-normal.woff2",
+      weight: "300",
+      style: "normal",
+    },
+    {
+      path: "./fonts/inter-latin-400-normal.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "./fonts/inter-latin-500-normal.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "./fonts/inter-latin-600-normal.woff2",
+      weight: "600",
+      style: "normal",
+    },
+  ],
   variable: "--font-body",
+  display: "swap",
+  fallback: ["system-ui", "sans-serif"],
 });
 
 export const metadata: Metadata = {
