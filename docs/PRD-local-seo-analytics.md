@@ -85,26 +85,32 @@ the most likely patient source and it is currently unmeasured.
 - [ ] First `utm_source=instagram` visit visible in analytics within 30 days
       (or: confirmed zero clicks → then the problem is content/CTA, not tech).
 
-### P2 — Long-retention analytics: Plausible (dev, ~1 h)
+### P2 — Long-retention analytics: GA4 (supersedes Plausible) — DONE 2026-12-22
 
 **Why:** Vercel Web Analytics on the hobby plan exposes only the **last 31 days**
 via API/dashboard and gives no UTM/referrer detail. Early history
 (pre-2026-09-22) is already unrecoverable — stop the bleeding now.
 
-**Decision:** **Plausible** (privacy-friendly, no cookie banner needed under
-LGPD for aggregate stats, lightweight script) over GA4 (free, full-featured,
-but needs LGPD consent-banner work and is overkill for a single page).
+**Decision (revised 2026-12-22, Isaac):** **Google Analytics 4** instead of
+Plausible — free, long retention, same Google account as Search Console +
+Business Profile. The LGPD cost Plausible avoided is handled with a pt-BR
+consent banner: gtag.js loads **only after "Aceitar"**; before a choice and
+after "Recusar" no Google requests are made. Vercel Web Analytics removed
+(not kept in parallel).
 
-**Steps:**
-1. Dev: create Plausible account (or self-host later); add
-   `marcelogoncalvesodonto.com.br` site; add the 1-line script to
-   `app/layout.tsx` (defer, `data-domain` set).
-2. Keep Vercel Analytics running in parallel (zero cost, useful cross-check).
-3. Verify: visit `?utm_source=test`, confirm realtime event in Plausible.
+**Shipped 2026-12-22:**
+- GA4 property "Marcelo Gonçalves Odontologia" under Isaac's Google account,
+  measurement ID `G-PXXJE5KEG8`, stream https://www.marcelogoncalvesodonto.com.br
+- `app/ConsentAnalytics.tsx` banner (Aceitar/Recusar, choice in localStorage)
+  + `app/analytics-consent.ts`; events `generate_lead` (contact form success)
+  and `contact_whatsapp` (WhatsApp link click), both consent-gated
+- Browser-verified: zero Google requests before choice / after refuse,
+  page_view collect after accept, choice persists across reloads
 
 **Acceptance criteria:**
-- [ ] Plausible dashboard shows production traffic + UTM sources.
-- [ ] 90 days of history retained (Plausible default: unlimited on paid plans).
+- [x] GA4 receiving production traffic + UTM sources (after consent).
+- [x] History retained well beyond 31 days (GA4; set data retention to
+      14 months in Admin → Data settings if not already).
 
 ### P2 (tech debt) — Self-host fonts via `next/font/local` (dev, ~1 h)
 
@@ -117,9 +123,9 @@ entirely, re-enables Turbopack builds, and improves LGPD posture (no
 fonts.googleapis.com call from visitors' browsers).
 
 **Acceptance criteria:**
-- [ ] woff2 files in repo, `next/font/local` with same `--font-display` /
+- [x] woff2 files in repo, `next/font/local` with same `--font-display` /
       `--font-body` variables, no visual change.
-- [ ] `next build` (Turbopack) succeeds locally **and** on Vercel; then revert
+- [x] `next build` (Turbopack) succeeds locally **and** on Vercel; then revert
       the `--webpack` workaround.
 
 ## 3. Success metrics (review 30 days after P1 completion)
@@ -131,7 +137,7 @@ fonts.googleapis.com call from visitors' browsers).
 | Visits from Brazil | 0 | > 50% of total |
 | Instagram-attributed visits | 0 | ≥ 5 |
 | GBP live with correct site link | no | yes |
-| Analytics retention | 31 days | ≥ 1 year (Plausible) |
+| Analytics retention | 31 days | ≥ 1 year (GA4, shipped 2026-12-22) |
 
 ## 4. Open questions
 
@@ -149,3 +155,11 @@ fonts.googleapis.com call from visitors' browsers).
 - canonical `/` + `metadataBase`/OG/schema consolidated on `www` host
   (apex 308-redirects to `www`, which is the host serving 200)
 - `next build --webpack` workaround for the Vercel × Turbopack font bug
+- 2026-12-22: fonts self-hosted via `next/font/local` (latin woff2 in
+  `app/fonts/`, OFL licenses alongside), `--webpack` workaround reverted.
+  Turbopack build green locally and Vercel production deployment
+  `dpl_C4bztUcjTGpjQUmmqAquAEdBeBGs` READY for commit `24c2692`; live site
+  verified with no Google Fonts requests.
+- 2026-12-22: analytics swapped Vercel Web Analytics → GA4
+  (`G-PXXJE5KEG8`) behind an LGPD consent banner (GA only after "Aceitar");
+  Plausible P2 item superseded. See P2 section above.

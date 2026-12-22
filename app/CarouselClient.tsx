@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { submitContactForm } from "./contact-submit";
 import { contactValidationMessage } from "./contact-validation";
+import { trackGaEvent } from "./analytics-consent";
 
 export default function CarouselClient() {
   const current = useRef(0);
@@ -136,6 +137,7 @@ export default function CarouselClient() {
 
       try {
         await submitContactForm(payload);
+        trackGaEvent("generate_lead", { method: "contact_form" });
 
         status.style.color = "";
         status.textContent = "Mensagem enviada. Retornaremos em breve.";
