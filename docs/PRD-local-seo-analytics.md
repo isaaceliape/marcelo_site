@@ -117,9 +117,9 @@ entirely, re-enables Turbopack builds, and improves LGPD posture (no
 fonts.googleapis.com call from visitors' browsers).
 
 **Acceptance criteria:**
-- [ ] woff2 files in repo, `next/font/local` with same `--font-display` /
+- [x] woff2 files in repo, `next/font/local` with same `--font-display` /
       `--font-body` variables, no visual change.
-- [ ] `next build` (Turbopack) succeeds locally **and** on Vercel; then revert
+- [x] `next build` (Turbopack) succeeds locally **and** on Vercel; then revert
       the `--webpack` workaround.
 
 ## 3. Success metrics (review 30 days after P1 completion)
@@ -149,3 +149,8 @@ fonts.googleapis.com call from visitors' browsers).
 - canonical `/` + `metadataBase`/OG/schema consolidated on `www` host
   (apex 308-redirects to `www`, which is the host serving 200)
 - `next build --webpack` workaround for the Vercel × Turbopack font bug
+- 2026-12-22: fonts self-hosted via `next/font/local` (latin woff2 in
+  `app/fonts/`, OFL licenses alongside), `--webpack` workaround reverted.
+  Turbopack build green locally and Vercel production deployment
+  `dpl_C4bztUcjTGpjQUmmqAquAEdBeBGs` READY for commit `24c2692`; live site
+  verified with no Google Fonts requests.
