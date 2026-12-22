@@ -1,4 +1,12 @@
+import BookingEmbed from "./BookingEmbed";
 import CarouselClient from "./CarouselClient";
+
+// URL pública do agendamento online (CRM). Sem a variável, a seção de
+// agendamento não aparece e os CTAs apontam para o contato — o site
+// pode receber este código antes de o CRM entrar em produção.
+// Ativação: NEXT_PUBLIC_BOOKING_URL=https://<crm>/agendar (Vercel) + redeploy.
+const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL ?? "";
+const BOOKING_HREF = BOOKING_URL ? "#agendar" : "#contact";
 
 export default function Home() {
   return (
@@ -8,7 +16,7 @@ export default function Home() {
           <a href="#hero" className="logo">
             <img src="/logo.jpg" alt="Dr. Marcelo Gonçalves" height={72} />
           </a>
-          <a href="#contact" className="btn-primary header-cta">
+          <a href={BOOKING_HREF} className="btn-primary header-cta">
             Agendamento online
           </a>
         </div>
@@ -35,7 +43,7 @@ export default function Home() {
               Um atendimento próximo, tranquilo e personalizado, com planejamento cuidadoso e integração entre diferentes especialidades da odontologia.
             </p>
             <div className="hero-actions">
-              <a href="#contact" className="btn-primary">
+              <a href={BOOKING_HREF} className="btn-primary">
                 Agendar consulta
               </a>
               <a href="#tratamentos" className="btn-ghost">
@@ -242,11 +250,27 @@ export default function Home() {
           </div>
         </section>
 
+        {BOOKING_URL ? (
+          <section id="agendar" className="booking">
+            <div className="container">
+              <div className="section-header reveal">
+                <h2>Agende sua consulta</h2>
+                <span className="section-number">04</span>
+              </div>
+              <p className="contact-lead">
+                Escolha o tipo de consulta e o melhor horário — avaliação, retorno ou limpeza,
+                com confirmação imediata por e-mail.
+              </p>
+              <BookingEmbed bookingUrl={BOOKING_URL} />
+            </div>
+          </section>
+        ) : null}
+
         <section id="contact" className="contact">
           <div className="container">
             <div className="section-header reveal">
               <h2>Contato</h2>
-              <span className="section-number">04</span>
+              <span className="section-number">{BOOKING_URL ? "05" : "04"}</span>
             </div>
             <div className="contact-grid">
               <div className="contact-info reveal">

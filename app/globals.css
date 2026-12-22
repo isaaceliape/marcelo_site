@@ -720,3 +720,15 @@ section {
     gap: 6px;
   }
 }
+
+/* Agendamento online (widget do CRM embutido) */
+.booking {
+  padding: 96px 0 24px;
+}
+.booking .contact-lead {
+  max-width: 640px;
+  margin-bottom: 24px;
+}
+.booking iframe {
+  background: transparent;
+}
