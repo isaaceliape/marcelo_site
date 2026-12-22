@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Analytics } from "@vercel/analytics/next";
+import ConsentAnalytics from "./ConsentAnalytics";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -180,7 +180,7 @@ export default function RootLayout({
       </head>
       <body>
         {children}
-        <Analytics />
+        <ConsentAnalytics />
       </body>
     </html>
   );
