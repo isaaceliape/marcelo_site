@@ -1,4 +1,5 @@
 import CarouselClient from "./CarouselClient";
+import { CookiePreferencesButton } from "./ConsentAnalytics";
 
 export default function Home() {
   return (
@@ -329,6 +330,10 @@ export default function Home() {
       <footer className="site-footer">
         <div className="container site-footer-inner">
           <span>© <span id="year" /> Dr. Marcelo Gonçalves</span>
+          <span style={{ display: "inline-flex", gap: 24, alignItems: "baseline" }}>
+            <a href="/privacidade">Privacidade</a>
+            <CookiePreferencesButton />
+          </span>
           <span>Odontologia com propósito.</span>
         </div>
       </footer>
