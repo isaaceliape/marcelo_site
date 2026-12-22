@@ -3,6 +3,10 @@ export interface ContactPayload {
   email: string;
   phone: string;
   message: string;
+  /** Honeypot: hidden field humans never fill; bots do (server drops it). */
+  website: string;
+  /** Timestamp (ms) at which the form was rendered — server time-trap. */
+  formStartedAt: number;
 }
 
 export async function submitContactForm(

@@ -91,6 +91,13 @@ export default function CarouselClient() {
     const status = document.getElementById("form-status");
     const submit = document.getElementById("contact-submit") as HTMLButtonElement | null;
 
+    /* anti-spam time-trap: stamp when the form was rendered */
+    const stampFormStart = () => {
+      const started = form?.querySelector<HTMLInputElement>('input[name="formStartedAt"]');
+      if (started) started.value = String(Date.now());
+    };
+    stampFormStart();
+
     /* contact form validation messages in Portuguese */
     const fields = form?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
       "input, textarea"
@@ -129,6 +136,8 @@ export default function CarouselClient() {
         email: String(data.get("email") || "").trim(),
         phone: String(data.get("phone") || "").trim(),
         message: String(data.get("message") || "").trim(),
+        website: String(data.get("website") || ""),
+        formStartedAt: Number(data.get("formStartedAt") || 0),
       };
 
       submit.disabled = true;
@@ -142,6 +151,7 @@ export default function CarouselClient() {
         status.style.color = "";
         status.textContent = "Mensagem enviada. Retornaremos em breve.";
         form.reset();
+        stampFormStart();
       } catch (error) {
         status.style.color = "#b3261e";
         status.textContent =

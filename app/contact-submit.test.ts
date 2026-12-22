@@ -6,6 +6,8 @@ const payload = {
   email: "maria@exemplo.com",
   phone: "+55 11 99999-0000",
   message: "Gostaria de agendar uma avaliação.",
+  website: "",
+  formStartedAt: 1766440000000,
 };
 
 function mockFetch(response: Partial<Response>): typeof fetch {

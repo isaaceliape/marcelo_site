@@ -332,20 +332,28 @@ export default function Home() {
               <form className="contact-form reveal" id="contact-form">
                 <label>
                   <span>Nome completo</span>
-                  <input type="text" name="name" autoComplete="name" required />
+                  <input type="text" name="name" autoComplete="name" maxLength={100} required />
                 </label>
                 <label>
                   <span>E-mail</span>
-                  <input type="email" name="email" autoComplete="email" required />
+                  <input type="email" name="email" autoComplete="email" maxLength={254} required />
                 </label>
                 <label>
                   <span>Telefone</span>
-                  <input type="tel" name="phone" autoComplete="tel" />
+                  <input type="tel" name="phone" autoComplete="tel" maxLength={30} />
                 </label>
                 <label>
                   <span>Mensagem</span>
-                  <textarea name="message" rows={4} required />
+                  <textarea name="message" rows={4} maxLength={5000} required />
                 </label>
+                {/* Honeypot anti-spam: hidden from humans, bots fill it and are silently dropped */}
+                <div style={{ display: "none" }} aria-hidden="true">
+                  <label>
+                    <span>Website</span>
+                    <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+                  </label>
+                </div>
+                <input type="hidden" name="formStartedAt" defaultValue="" />
                 <button className="btn-primary" type="submit" id="contact-submit">
                   Enviar mensagem
                 </button>
