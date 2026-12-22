@@ -1,13 +1,18 @@
 import BookingEmbed from "./BookingEmbed";
+import { resolveBooking } from "./booking-flag";
 import CarouselClient from "./CarouselClient";
 import { CookiePreferencesButton } from "./ConsentAnalytics";
 
-// URL pública do agendamento online (CRM). Sem a variável, a seção de
-// agendamento não aparece e os CTAs apontam para o contato — o site
-// pode receber este código antes de o CRM entrar em produção.
-// Ativação: NEXT_PUBLIC_BOOKING_URL=https://<crm>/agendar (Vercel) + redeploy.
-const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL ?? "";
-const BOOKING_HREF = BOOKING_URL ? "#agendar" : "#contact";
+// Agendamento online atrás de feature flag (fail-closed): a seção
+// #agendar só aparece com NEXT_PUBLIC_BOOKING_ENABLED=true (exato) +
+// NEXT_PUBLIC_BOOKING_URL definida. Desligado/ausente: seção oculta e
+// CTAs apontam para #contact; WhatsApp permanece. Ver README
+// ("Agendamento online — feature flag") para ligar/desligar.
+const { enabled: BOOKING_ENABLED, bookingUrl: BOOKING_URL, href: BOOKING_HREF } =
+  resolveBooking({
+    NEXT_PUBLIC_BOOKING_ENABLED: process.env.NEXT_PUBLIC_BOOKING_ENABLED,
+    NEXT_PUBLIC_BOOKING_URL: process.env.NEXT_PUBLIC_BOOKING_URL,
+  });
 
 export default function Home() {
   return (
@@ -18,7 +23,7 @@ export default function Home() {
             <img src="/logo.jpg" alt="Dr. Marcelo Gonçalves" height={72} />
           </a>
           <a href={BOOKING_HREF} className="btn-primary header-cta">
-            Agendamento online
+            {BOOKING_ENABLED ? "Agendamento online" : "Agendar consulta"}
           </a>
         </div>
       </header>

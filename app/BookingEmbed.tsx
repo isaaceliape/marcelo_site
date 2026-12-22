@@ -2,7 +2,7 @@
 
 // Widget de agendamento online do CRM, embutido via iframe.
 // A altura se ajusta por postMessage ("marcelo-booking-height").
-// Só renderiza quando NEXT_PUBLIC_BOOKING_URL está definida — sem a
+// Só renderiza com a feature flag ligada (booking-flag.ts) — desligada,
 // variável, o site continua exatamente como antes (CTAs → contato).
 import { useEffect, useRef, useState } from "react";
 
