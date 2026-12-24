@@ -63,3 +63,32 @@ Vercel (projeto do site), fail-closed:
 ### Desligar
 
 Mesmo caminho com `false` + redeploy.
+
+## Conteúdo gerenciável (CMS do CRM) — Feature 56
+
+Textos, serviços, contato, horários e fotos do site vêm do CRM
+(Feature 55): `GET {CRM_CONTENT_URL}/api/site-content` (contrato v1).
+`lib/site-content.ts` busca o feed no servidor (cache com a tag
+`site-content`, revalidate de 300s) e faz merge campo a campo sobre
+`DEFAULT_CONTENT` — a cópia exata dos textos originais do site.
+
+- Sem `CRM_CONTENT_URL`, com o feed fora do ar ou com campo vazio, o
+  site renderiza os defaults: **nunca quebra por causa do CMS**.
+- `photos` nulas usam as imagens empacotadas (`/clinic.jpeg`,
+  `/clinic_02.jpeg`, `/perfil.png`).
+- Convenções do contrato: `hero.title`/`hero.subtitle` e
+  `clinic.addressDetail` usam `\n` para quebras de linha;
+  `about.text` separa parágrafos com linha em branco; `hours.sunday`
+  vazio não renderiza a linha de domingo.
+
+### Revalidação imediata
+
+Após salvar no CRM, ele chama `POST /api/revalidate` com o header
+`x-revalidate-secret` igual à env `REVALIDATE_SECRET` (Production),
+o que invalida a tag `site-content` sem esperar os 300s. Sem o header
+correto: 401 (fail-closed).
+
+| Env | Valor |
+| --- | --- |
+| `CRM_CONTENT_URL` | `https://marcelo-clinic-crm.vercel.app` |
+| `REVALIDATE_SECRET` | o mesmo secret configurado no CRM |

@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import ConsentAnalytics from "./ConsentAnalytics";
 import localFont from "next/font/local";
+import {
+  getSiteContent,
+  heroTitleInline,
+  servicesSentence,
+} from "@/lib/site-content";
 import "./globals.css";
 
 // Self-hosted latin woff2 (see app/fonts/OFL-*.txt) so production builds
@@ -51,52 +56,57 @@ const body = localFont({
   fallback: ["system-ui", "sans-serif"],
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://www.marcelogoncalvesodonto.com.br"),
-  alternates: {
-    canonical: "/",
-  },
-  title: "Dr. Marcelo Gonçalves. Odontologia em Santo Amaro, São Paulo",
-  description:
-    "Clínica geral, dentística, ortodontia, endodontia, cirurgia, prótese e implantodontia em Santo Amaro, São Paulo. Dr. Marcelo Gonçalves, CROSP 99907. Agende sua consulta.",
-  openGraph: {
-    title: "Dr. Marcelo Gonçalves. Odontologia com propósito",
-    description:
-      "Clínica geral, dentística e ortodontia em Santo Amaro, São Paulo. Cuidado individualizado, resultados naturais. CROSP 99907.",
-    url: "https://www.marcelogoncalvesodonto.com.br",
-    siteName: "Dr. Marcelo Gonçalves",
-    locale: "pt_BR",
-    type: "website",
-    images: [
-      {
-        url: "/og-image-v2.png",
-        width: 1200,
-        height: 630,
-        alt: "Dr. Marcelo Gonçalves. Odontologia em Santo Amaro, SP",
-      },
-    ],
-  },
-};
+// Metadata derivada do conteúdo resolvido do CMS (mesmas derivações
+// reproduzem, com os defaults, as descrições atuais).
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await getSiteContent();
+  const services = servicesSentence(content.services);
+  const firstServices = servicesSentence(content.services.slice(0, 3));
+  return {
+    metadataBase: new URL("https://www.marcelogoncalvesodonto.com.br"),
+    alternates: {
+      canonical: "/",
+    },
+    title: "Dr. Marcelo Gonçalves. Odontologia em Santo Amaro, São Paulo",
+    description: `${services} em Santo Amaro, São Paulo. Dr. Marcelo Gonçalves, CROSP 99907. Agende sua consulta.`,
+    openGraph: {
+      title: "Dr. Marcelo Gonçalves. Odontologia com propósito",
+      description: `${firstServices} em Santo Amaro, São Paulo. ${heroTitleInline(content.hero.title)} CROSP 99907.`,
+      url: "https://www.marcelogoncalvesodonto.com.br",
+      siteName: "Dr. Marcelo Gonçalves",
+      locale: "pt_BR",
+      type: "website",
+      images: [
+        {
+          url: "/og-image-v2.png",
+          width: 1200,
+          height: 630,
+          alt: "Dr. Marcelo Gonçalves. Odontologia em Santo Amaro, SP",
+        },
+      ],
+    },
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const content = await getSiteContent();
   const schema = {
     "@context": "https://schema.org",
     "@type": "Dentist",
     name: "Dr. Marcelo Gonçalves",
-    description:
-      "Clínica geral, dentística, ortodontia, endodontia, cirurgia, prótese e implantodontia em Santo Amaro, São Paulo.",
+    description: `${servicesSentence(content.services)} em Santo Amaro, São Paulo.`,
     url: "https://www.marcelogoncalvesodonto.com.br",
-    telephone: "+5511969918002",
-    email: "marcelogoncalvesodontologia@gmail.com",
+    telephone: `+${content.clinic.whatsappE164}`,
+    email: content.clinic.email,
     image: "https://www.marcelogoncalvesodonto.com.br/logo.jpg",
     priceRange: "$$",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "R. Benedito Fernandes, 545, Sala 406",
+      streetAddress: content.clinic.addressLine.replace(/ · /g, ", "),
       addressLocality: "Santo Amaro",
       addressRegion: "SP",
       postalCode: "04746-110",
@@ -151,15 +161,13 @@ export default function RootLayout({
         },
       },
     ],
-    knowsAbout: [
-      "Clínica geral",
-      "Dentística",
-      "Ortodontia",
-      "Endodontia",
-      "Cirurgia",
-      "Prótese",
-      "Implantodontia",
-    ],
+    // Convenção editorial atual: primeiro item em sentence case
+    // ("Clínica geral"), demais nomes como cadastrados.
+    knowsAbout: content.services.map((s, i) =>
+      i === 0
+        ? s.name.charAt(0).toUpperCase() + s.name.slice(1).toLowerCase()
+        : s.name,
+    ),
     memberOf: {
       "@type": "Organization",
       name: "CROSP",

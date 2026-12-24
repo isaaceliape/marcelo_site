@@ -2,6 +2,19 @@ import BookingEmbed from "./BookingEmbed";
 import { resolveBooking } from "./booking-flag";
 import CarouselClient from "./CarouselClient";
 import { CookiePreferencesButton } from "./ConsentAnalytics";
+import { BUNDLED_PHOTOS, getSiteContent } from "@/lib/site-content";
+import type { ReactNode } from "react";
+
+// Texto com "\n" (convenção do feed do CMS) vira linhas com <br/>.
+function multiline(text: string): ReactNode {
+  const lines = text.split("\n");
+  return lines.map((line, i) => (
+    <span key={i}>
+      {i > 0 ? <br /> : null}
+      {line}
+    </span>
+  ));
+}
 
 // Agendamento online atrás de feature flag (fail-closed): a seção
 // #agendar só aparece com NEXT_PUBLIC_BOOKING_ENABLED=true (exato) +
@@ -14,7 +27,9 @@ const { enabled: BOOKING_ENABLED, bookingUrl: BOOKING_URL, href: BOOKING_HREF } 
     NEXT_PUBLIC_BOOKING_URL: process.env.NEXT_PUBLIC_BOOKING_URL,
   });
 
-export default function Home() {
+export default async function Home() {
+  const content = await getSiteContent();
+  const whatsappHref = `https://wa.me/${content.clinic.whatsappE164}`;
   return (
     <>
       <header className="site-header">
@@ -33,15 +48,8 @@ export default function Home() {
           <div className="container">
             <div className="accent-bar" />
             <p className="hero-kicker">Dr. Marcelo Gonçalves</p>
-            <p className="hero-subtitle">
-              Cirurgião-Dentista | Especialista em Ortodontia
-              <br />
-              Odontologia com propósito
-            </p>
-            <h1 className="hero-title">
-              Cuidado individualizado.<br />
-              Resultados naturais.
-            </h1>
+            <p className="hero-subtitle">{multiline(content.hero.subtitle)}</p>
+            <h1 className="hero-title">{multiline(content.hero.title)}</h1>
             <p className="hero-lead">
               Clínica geral, dentística e ortodontia em Santo Amaro, São Paulo.
             </p>
@@ -50,7 +58,7 @@ export default function Home() {
             </p>
             <div className="hero-actions">
               <a href={BOOKING_HREF} className="btn-primary">
-                Agendar consulta
+                {content.hero.ctaLabel}
               </a>
               <a href="#tratamentos" className="btn-ghost">
                 Conheça nossos tratamentos
@@ -66,13 +74,13 @@ export default function Home() {
             <div className="hero-slides">
               <div className="hero-slide active" aria-hidden="false">
                 <img
-                  src="/clinic.jpeg"
+                  src={content.photos.hero ?? BUNDLED_PHOTOS.hero}
                   alt="Consultório odontológico moderno e iluminado"
                   loading="eager"
                 />
               </div>
               <div className="hero-slide" aria-hidden="true">
-                <img src="/clinic_02.jpeg" alt="Interior da clínica" loading="lazy" />
+                <img src={content.photos.clinic ?? BUNDLED_PHOTOS.clinic} alt="Interior da clínica" loading="lazy" />
               </div>
             </div>
             <div className="hero-carousel-controls">
@@ -97,34 +105,12 @@ export default function Home() {
               <span className="section-number">01</span>
             </div>
             <div className="service-grid">
-              <article className="service reveal">
-                <h3>Clínica Geral</h3>
-                <p>Cuidados preventivos e tratamentos para manter sua saúde bucal em dia. Consultas, avaliações e acompanhamento individualizado. Prevenir continua sendo a melhor forma de cuidar.</p>
-              </article>
-              <article className="service reveal">
-                <h3>Dentística</h3>
-                <p>Restaurações, clareamento e procedimentos estéticos planejados para valorizar o sorriso de forma natural, respeitando as características do rosto, a personalidade e os objetivos de cada paciente.</p>
-              </article>
-              <article className="service reveal">
-                <h3>Ortodontia</h3>
-                <p>Tratamentos com aparelhos fixos e alinhadores transparentes para crianças, adolescentes e adultos. Cada caso é avaliado individualmente para definir o planejamento mais adequado.</p>
-              </article>
-              <article className="service reveal">
-                <h3>Endodontia</h3>
-                <p>Tratamento de canal realizado com planejamento e atenção aos detalhes, buscando preservar o dente e devolver conforto e função.</p>
-              </article>
-              <article className="service reveal">
-                <h3>Cirurgia</h3>
-                <p>Procedimentos cirúrgicos realizados com planejamento, segurança e acompanhamento individualizado.</p>
-              </article>
-              <article className="service reveal">
-                <h3>Prótese</h3>
-                <p>Reabilitação de dentes comprometidos ou ausentes, buscando recuperar função, conforto e estética.</p>
-              </article>
-              <article className="service reveal">
-                <h3>Implantodontia</h3>
-                <p>Implantes e reabilitações sobre implantes para substituir dentes perdidos e devolver função e harmonia ao sorriso.</p>
-              </article>
+              {content.services.map((service) => (
+                <article className="service reveal" key={service.name}>
+                  <h3>{service.name}</h3>
+                  <p>{service.description}</p>
+                </article>
+              ))}
             </div>
           </div>
         </section>
@@ -138,29 +124,16 @@ export default function Home() {
             <div className="about-grid">
               <div className="about-copy reveal">
                 <p>
-                  <strong>Uma odontologia próxima, cuidadosa e baseada em conhecimento</strong>
+                  <strong>{content.about.title}</strong>
                 </p>
-                <p>
-                  Desde 2014, o Dr. Marcelo Gonçalves atua na odontologia unindo experiência clínica,
-                  atualização constante e uma abordagem individualizada.
-                </p>
-                <p>
-                  Especialista em Ortodontia e graduado pela Universidade de São Paulo (USP), construiu sua
-                  trajetória profissional com formação em diferentes áreas da odontologia e experiência na
-                  integração entre ortodontia, estética e reabilitação oral.
-                </p>
-                <p>
-                  Em seu consultório, cada tratamento começa pela escuta. O objetivo é compreender as necessidades
-                  e expectativas de cada paciente para, então, construir um plano de tratamento claro,
-                  individualizado e baseado em evidências científicas.
-                </p>
-                <p>
-                  A atuação em conjunto com profissionais de diferentes especialidades permite oferecer uma
-                  abordagem integrada, especialmente nos casos que exigem mais de uma área da odontologia.
-                </p>
+                {content.about.text
+                  .split(/\n\s*\n/)
+                  .map((paragraph, i) => (
+                    <p key={i}>{paragraph.trim()}</p>
+                  ))}
               </div>
               <figure className="about-image reveal" aria-hidden="true">
-                <img src="/perfil.png" alt="Interior de consultório odontológico moderno" loading="lazy" />
+                <img src={content.photos.portrait ?? BUNDLED_PHOTOS.portrait} alt="Interior de consultório odontológico moderno" loading="lazy" />
               </figure>
               <div className="about-values reveal">
                 <p>
@@ -288,7 +261,7 @@ export default function Home() {
                 </p>
                 <div className="contact-block">
                   <span className="contact-label">Telefone / WhatsApp</span>
-                  <a href="tel:+5511969918002">+55 11 96991-8002</a>
+                  <a href={`tel:+${content.clinic.whatsappE164}`}>{content.clinic.phoneDisplay}</a>
                 </div>
                 <div className="contact-block">
                   <span className="contact-block-label">Registro</span>
@@ -296,29 +269,33 @@ export default function Home() {
                 </div>
                 <div className="contact-block">
                   <span className="contact-label">E-mail</span>
-                  <a href="mailto:marcelogoncalvesodontologia@gmail.com">marcelogoncalvesodontologia@gmail.com</a>
+                  <a href={`mailto:${content.clinic.email}`}>{content.clinic.email}</a>
                 </div>
                 <div className="contact-block">
                   <span className="contact-label">Endereço</span>
                   <address>
-                    R. Benedito Fernandes, 545 · Sala 406
+                    {content.clinic.addressLine}
                     <br />
-                    Santo Amaro · São Paulo, SP
-                    <br />
-                    04746-110 · Brasil
+                    {multiline(content.clinic.addressDetail)}
                   </address>
                 </div>
                 <div className="contact-block">
                   <span className="contact-label">Horários</span>
                   <p>
-                    Segunda a sexta · 09h–18h
+                    {content.hours.weekdays}
                     <br />
-                    Sábado · 09h–13h
+                    {content.hours.saturday}
+                    {content.hours.sunday.trim() ? (
+                      <>
+                        <br />
+                        {content.hours.sunday}
+                      </>
+                    ) : null}
                   </p>
                 </div>
                 <div className="contact-block">
                   <span className="contact-label">WhatsApp</span>
-                  <a href="https://api.whatsapp.com/send?phone=5511969918002" target="_blank" rel="noopener noreferrer">
+                  <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
                     Enviar mensagem
                   </a>
                 </div>
@@ -376,7 +353,7 @@ export default function Home() {
       </footer>
 
       <a
-        href="https://api.whatsapp.com/send?phone=5511969918002"
+        href={whatsappHref}
         target="_blank"
         rel="noopener noreferrer"
         className="whatsapp-float"
